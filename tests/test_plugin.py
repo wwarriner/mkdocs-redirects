@@ -27,7 +27,7 @@ existing_pages = [
 def run_redirect_test(monkeypatch, old_page, new_page, use_directory_urls):
     wrote = ()
 
-    def write_html(site_dir, old_path, new_path):
+    def write_html(site_dir, anchor_maps, old_path, new_path):
         nonlocal wrote
         wrote = (old_path, new_path)
 
@@ -64,22 +64,38 @@ def actual_written_file(run_redirect_test):
 # * Expected destination URL written into the HTML file, use_directory_urls=False
 # * Expected destination URL written into the HTML file, use_directory_urls=True
 testdata = [
-    ("old.md", "index.md", "index.html", "../"),
-    ("old.md", "README.md", "index.html", "../"),
-    ("old.md", "new.md", "new.html", "../new/"),
-    ("old.md", "new/index.md", "new/index.html", "../new/"),
-    ("old.md", "new/README.md", "new/index.html", "../new/"),
     ("foo/old.md", "foo/new.md", "new.html", "../new/"),
     ("foo/fizz/old.md", "foo/bar/new.md", "../bar/new.html", "../../bar/new/"),
     ("fizz/old.md", "foo/bar/new.md", "../foo/bar/new.html", "../../foo/bar/new/"),
     ("foo.md", "foo/index.md", "foo/index.html", "./"),
     ("foo.md", "foo/README.md", "foo/index.html", "./"),
     ("foo.md", "the/fake.md", "fake/destination/index.html", "../fake/destination/"),
+    #
+    ("old.md", "index.md", "index.html", "../"),
     ("old.md", "index.md#hash", "index.html#hash", "../#hash"),
+    ("old.md#hash", "index.md", "index.html", "../"),
+    ("old.md#hash", "index.md#hash2", "index.html#hash2", "../#hash2"),
+    #
+    ("old.md", "README.md", "index.html", "../"),
     ("old.md", "README.md#hash", "index.html#hash", "../#hash"),
+    ("old.md#hash", "README.md", "index.html", "./"),
+    ("old.md#hash", "README.md#hash2", "index.html#hash2", "../#hash2"),
+    #
+    ("old.md", "new.md", "new.html", "../new/"),
     ("old.md", "new.md#hash", "new.html#hash", "../new/#hash"),
+    ("old.md#hash", "new.md", "new.html", "../new/"),
+    ("old.md#hash", "new.md#hash2", "new.html#hash2", "../new/#hash2"),
+    #
+    ("old.md", "new/index.md", "new/index.html", "../new/"),
     ("old.md", "new/index.md#hash", "new/index.html#hash", "../new/#hash"),
+    ("old.md#hash", "new/index.md", "new/index.html", "../new/"),
+    ("old.md#hash", "new/index.md#hash2", "new/index.html#hash2", "../new/#hash2"),
+    #
+    ("old.md", "new/README.md", "new/index.html", "../new/"),
     ("old.md", "new/README.md#hash", "new/index.html#hash", "../new/#hash"),
+    ("old.md#hash", "new/README.md", "new/index.html", "../new/"),
+    ("old.md#hash", "new/README.md#hash2", "new/index.html#hash2", "../new/#hash2"),
+    #
     ("foo/old.md", "foo/new.md#hash", "new.html#hash", "../new/#hash"),
     ("foo/fizz/old.md", "foo/bar/new.md#hash", "../bar/new.html#hash", "../../bar/new/#hash"),
     ("fizz/old.md", "foo/bar/new.md#hash", "../foo/bar/new.html#hash", "../../foo/bar/new/#hash"),
